@@ -1474,6 +1474,24 @@ body.glassesOn #visor{background:none;box-shadow:none;border:0;overflow:visible;
  .field #overlay.measuring.macroScale #manualRead{padding:4px 2px}
  .field.basic #overlay #studentCard{padding:5px 6px}
 }
+/* Manual controls stay accessible with a zoomed-in measuring instrument. */
+#classSet,#classForm,#magic,#control,
+#overlay #visorHold,#overlay #keepTemp,#airTarget{display:none!important}
+#classroom #classBar #speedToggle{background:#23495c;color:#cef4ff;min-width:80px}
+#classroom #classBar #speedToggle.slow{background:#83dfcd;color:#092332}
+#classroom #classBar #highPower{color:#ffcb86;border:1px solid #aa7342}
+#classroom #classBar #highPower[aria-pressed=true]{color:#2d1304;background:#ff9850}
+#classroom #classRows .heating b{color:#ffb367}
+#classroom #classRows .rate{border-top:1px solid #ffffff24;padding-top:6px;margin-bottom:0}
+#classroom #classRows .rate b{color:#a7e7fa;font-variant-numeric:tabular-nums}
+#classroom #classQuick:empty{display:none}
+#overlay.phaseChange #classroom #classBar #speedToggle{display:flex}
+#overlay.phaseChange #terminal{align-items:flex-start;padding:4vh 0 0;background:none}
+#overlay.phaseChange #terminal>div{padding:14px 18px}
+#terminal p{margin:6px 0 12px}
+#terminal h2{margin:3px 0;font-size:19px}
+#overlay.phaseChange #phase{top:12%;white-space:normal;text-align:center}
+@media(max-height:550px){#overlay.phaseChange #terminal{padding-top:2px}#terminal p{display:none}}
 </style>
 <style>
 /* Airfield */
@@ -1900,7 +1918,7 @@ body.basic #overlay #dock #magic{display:none!important}
 </dialog>
 <dialog id="airGuide">
 <header><h2>Balonarsko vzletišče</h2><button class="dismiss" aria-label="Zapri"><i data-i="x"></i></button></header>
-<p><b>Merilna kartica</b> · Povleci naslov za premik, z dvoklikom ga vrni na začetno mesto. Izberi Nastavi izhodišče za primerjavo s trenutnim stanjem. V dnevniku se ob meritvi zapišejo tudi razlike glede na izhodišče. Nastavi in ohrani vzdržuje temperaturo ob tekočem času. STOP prekine uravnavanje.</p><p><b>Kroglasti balon</b> · Shrani meritev pri 20 °C. Izberi 100 °C in pri ciljni temperaturi znova shrani meritev. Kaj se je v odstotkih bolj spremenilo, premer ali prostornina?</p>
+<p><b>Merilna kartica</b> · Povleci naslov za premik, z dvoklikom ga vrni na začetno mesto. Izberi Nastavi izhodišče za primerjavo s trenutnim stanjem. V dnevniku se ob meritvi zapišejo tudi razlike glede na izhodišče. Z gumbom Čas spremeni hitrost poskusa, s STOP ga ustavi.</p><p><b>Kroglasti balon</b> · Shrani meritev pri 20 °C. Z gretjem se približaj 100 °C in znova shrani meritev. Kaj se je v odstotkih bolj spremenilo, premer ali prostornina?</p>
 <p>Prožna zaprta opna ima zanemarljivo napetost. Količina zraka in tlak ostaneta stalna. Grelnik in hladilnik delujeta brez izmenjave zraka. Iz razdalje med tipaloma odštej obe laserski razdalji do površine.</p>
 <p><b>Toplozračni balon</b> · V pogledu Tovor klikni vrečo na paleti ali košari. Vsaka vreča tehta 25 kg. Pridrži ročico gorilnika, dokler se košara ne dvigne. Spusti ročico ali povleci rdeči ventil za hitrejši spust. Po vzletu shrani meritev. V dnevniku primerjaj temperaturo ob vzletu z različnimi obremenitvami.</p>
 <p>Poln balon je spodaj odprt. Pri segrevanju del zraka izstopi, pri ohlajanju zunanji zrak vstopa. Vzgon je enak teži izpodrinjenega zraka. Ko preseže težo balona z zrakom in tovorom, se balon lahko dvigne.</p>
@@ -1940,6 +1958,8 @@ body.basic #overlay #dock #magic{display:none!important}
    <button id="classStop" title="Ustavi ali nadaljuj čas (P)"><i data-i="pause"></i>STOP</button>
    <button id="classCold"><i data-i="wind"></i><span>Hladi</span></button>
    <div id="classQuick"></div>
+   <button id="speedToggle" title="Spremeni hitrost časa (T)" aria-label="Hitrost časa">Čas 1×</button>
+   <button id="highPower" hidden aria-pressed="false" title="Vklopi močan lokalni gorilnik za taljenje">Močan gorilnik</button>
    <button id="classSet" aria-expanded="false"><i data-i="temp"></i><span>Nastavi °C</span></button>
    <button id="classTools" aria-controls="dock" aria-expanded="true" title="Premakni fokus na orodja"><i data-i="settings"></i>Orodja</button>
    <button id="classMode" title="Spremeni način prikaza"></button>
@@ -2083,7 +2103,7 @@ body.basic #overlay #dock #magic{display:none!important}
 <div id="toast" role="status" hidden></div>
 <div class="glass fly" id="control" hidden>
 <header><i data-i="magic"></i><strong>Čarobni regulator</strong><button class="dismiss" aria-label="Odloži regulator"><i data-i="x"></i></button></header>
-<button hidden id="stepThirty">Idealno na 50 °C</button><div id="direct" class="parts"><button data-src="all">Celotna palica</button><button data-src="spot">Lokalno</button></div>
+<button hidden id="stepThirty"></button><div id="direct" class="parts"><button data-src="all">Celotna palica</button><button data-src="spot">Lokalno</button></div>
 <div id="quickSet" class="parts"><button>0 °C</button><button>20 °C</button><button>50 °C</button></div><div class="ctrlgrid"><button class="chill" id="chill">Drži −</button><b id="controlTemp"></b><button class="warm" id="warm">Drži +</button></div>
 <div id="jumps" class="parts"><button>−10</button><button>−5</button><button>−1</button><span>K</span><button>+1</button><button>+5</button><button>+10</button></div>
 <div id="regNote"></div><form id="targetForm"><label for="goal">Cilj</label><input id="goal" type="number" step="any" value="60" required> °C<button id="go" class="primary">Nastavi</button></form>
@@ -2181,7 +2201,7 @@ body.basic #overlay #dock #magic{display:none!important}
 </div>
 <div id="setLiquid"><label>Premer kapilare<select id="Bselect"><option>2</option><option>4</option><option>6</option><option>10</option></select></label><label class="option"><input type="checkbox" id="vessel">Raztezanje steklene posode</label></div>
 <div id="setGas"><label>Delovanje bata<select id="Gselect"><option value="free">Prosto gibljiv bat</option><option value="locked">Zaklenjen bat</option><option value="iso">Stalna temperatura</option></select></label></div>
-<div class="formrow"><label>Okolica (°C)<input type="number" min="-20" max="60" id="ambient" value="20"></label><label>Hitrost poskusa<select id="pace"><option value=".25">0,25×</option><option value="1">1×</option><option value="5">5×</option><option value="20">20×</option></select></label></div>
+<div class="formrow"><label>Okolica (°C)<input type="number" min="-20" max="60" id="ambient" value="20"></label><label>Hitrost poskusa<select id="pace"><option value="0.01">0,01×</option><option value="0.1">0,1×</option><option value="0.25">0,25×</option><option value="1" selected>1×</option><option value="5">5×</option><option value="20">20×</option></select></label></div>
 <div class="toggles"><label class="option"><input type="checkbox" id="conv">Konvekcija</label><label class="option"><input type="checkbox" id="rad">Sevanje</label></div>
 <p class="small" id="setNote"></p>
 <div class="formrow"><button id="restore" class="secondary">Začetni pogoji</button><button id="apply" class="primary">Uporabi</button></div>
@@ -2204,11 +2224,10 @@ body.basic #overlay #dock #magic{display:none!important}
 <p class="small">Skupna lestvica spremembe prostornine. Idealni model brez raztezanja posod. Temperatura je omejena na skupno območje vzorcev.</p>
 </dialog>
 <dialog id="manual"><header><h2>Na laboratorijski mizi</h2><button class="dismiss" aria-label="Zapri"><i data-i="x"></i></button></header>
-<p><b>Osnovni način</b> • Pridrži Grej ali Hladi za celoten vzorec. Izberi temperaturo za samodejni premor ali odpri Nastavi °C za natančen cilj. STOP ustavi čas, merila in pogled ostanejo na voljo. Za krajevno segrevanje in druge pripomočke uporabi orodja nad gumbi. Za spreminjanje fizikalnih pogojev izberi Napredni.</p>
+<p><b>Osnovni način</b> • Palico segrevaj z gorilnikom in hladi s pršilom. Pri drugih poskusih pridrži gumb za gretje ali hlajenje. Z gumbom Čas ali tipko T izbiraj med hitrostmi 1×, 0,25×, 0,1× in 0,01×. Tik pred ciljno temperaturo izberi 0,01×. Z naslednjim pritiskom se vrneš na 1×. STOP ustavi poskus. Med premorom lahko bereš merila in shraniš meritev.</p>
 <p><b>Merila</b> • Vključi merilno lupo, da vidiš rob pri 20 °C in trenutni rob. Povečava velja samo za prikaz premika v 3D. V merilniku in na traku odčitaš dejanske vrednosti. Z oznakami v dnevniku izberi meritve za primerjavo.</p>
-<p><b>Merilna kartica</b> · Povleci naslov za premik, z dvoklikom ga vrni na začetno mesto. Izberi Nastavi izhodišče za primerjavo s trenutnim stanjem. V dnevniku se ob meritvi zapišejo tudi razlike glede na izhodišče. Nastavi in ohrani vzdržuje temperaturo ob tekočem času. STOP prekine uravnavanje.</p><div id="guide"></div>
-<p><b>Regulator</b> • Za celoten vzorec ali izbrani del uporabi gumba za zvezno segrevanje in hlajenje, korake v kelvinih ali ciljno temperaturo. Po dosegu cilja se regulator ustavi. V idealnem načinu ni izmenjave z okolico.</p>
-<p><b>Meritve</b> • S tipko P ustavi čas, z M zabeleži stanje, z D odpri dnevnik. Meritve ostanejo tudi po ponastavitvi. Tipke 1–6 izberejo pripomočke. Preslednica vklopi izbrano gretje ali hlajenje. Menjava postaje ali snovi začne nov poskus. Okna z merili lahko premikaš za naslovno vrstico.</p>
+<p><b>Merilna kartica</b> · Povleci naslov za premik, z dvoklikom ga vrni na začetno mesto. Izberi Nastavi izhodišče za primerjavo s trenutnim stanjem. V dnevniku se ob meritvi zapišejo tudi razlike glede na izhodišče. S tipko T spremeniš hitrost časa, s tipko P poskus ustaviš ali nadaljuješ.</p><div id="guide"></div>
+<p><b>Meritve</b> • S tipko P ustavi čas, z M zabeleži stanje, z D odpri dnevnik. Meritve ostanejo tudi po ponastavitvi. Tipki 1 in 2 izbereta gretje in hlajenje. S tipko T spremeniš hitrost časa. Preslednica vklopi izbrano gretje ali hlajenje. Menjava postaje ali snovi začne nov poskus. Okna z merili lahko premikaš za naslovno vrstico.</p>
 <p><b>Pogled</b> • Vleci ozadje za zasuk, s kolescem ali dvema prstoma približaj pogled. Desna tipka premika pogled. Tipka 0 vrne začetni pogled.</p>
 <details><summary>O modelih, omejitvah in virih</summary><div id="refs"></div></details><button id="done">Nazaj k poskusu</button></dialog>
 <div id="load">Pripravljam laboratorij …</div>
@@ -6655,6 +6674,56 @@ let N=100,temp,next,diag,weights,strain,radii,xPos,raw,irTex,emissionTex,emissio
 let avg=20,delta=0,aim=-14,scan=-14,bx=aim,power=0,tool='hot',locked=false,down=false,paused=false,thermal=false,scope=false,orbit=false,clock=0,zoomScope=0;
 let v0=1000,vol=1000,pressure=100,bath=20,level=0,volumeShift=0,surfaceArea=0,freeDelta=0;
 let regulator=false,drive=null,pressReg=0,particles=false,meter=false,caliper=false,gap=40,jawTarget=40,followJaw=false,mx=-4,scanning=false,profileData=null;
+let highPower=false, liquidFraction,previousBurner=null;
+function restoreBurner(){
+ if(previousBurner){
+  const {options,source,flow,mode}=previousBurner;
+  if(options.source==='spot'&&options.flow==='1'&&options.mode==='custom')Object.assign(options,{source,flow,mode});
+  previousBurner=null;
+ }
+ highPower=false;active('highPower',false);
+}
+const intenseBurner=()=>highPower&&!beginner&&!station&&!onSite();
+function setPower(enabled){
+ if(!enabled)restoreBurner();
+ highPower=enabled;
+ active('highPower',enabled);$('preset').value=opt.mode;
+ if(enabled){
+  restoreInstrument();tool='hot';orbit=false;
+  aim=clip(aim,-45,30.5);
+  if(!previousBurner)previousBurner={options:opt,source:opt.source,flow:opt.flow,mode:opt.mode};
+  opt.source='spot';opt.flow='1';opt.mode='custom';$('preset').value='custom';
+  notify('Pridrži gorilnik pod palico. Spremljaj najvišjo temperaturo.');
+ }
+ updateTips();
+}
+$('highPower').onclick=()=>{setPower(!highPower);$('highPower').blur()};
+const timeSteps=[1,.25,.1,.01];
+// Only longitudinal heat conduction in the rod has a quantitative reference rate.
+function conductionRate(){
+ const flow=intenseBurner()?'1':opt.flow;
+ if(flow==='inf')return 'trenutno';
+ if(Number(flow)===0)return 'izklopljeno';
+ return clean(Number(flow)*opt.pace)+'×';
+}
+function showTime(){
+ const speed=$('speedToggle');
+ const value='Čas '+clean(opt.pace)+'×';
+ if(speed.textContent!==value){
+  speed.textContent=value;
+  speed.setAttribute('aria-label',value+' · spremeni hitrost poskusa s tipko T');
+ }
+ const title='Hitrost poskusa · s tipko T preklopi med 1×, 0,25×, 0,1× in 0,01×.'+
+  (!station&&!onSite()&&!airfield.id&&!melting?' Prevajanje toplote po palici pri izbrani hitrosti · '+conductionRate()+'.':'');
+ if(speed.title!==title)speed.title=title;
+ speed.classList.toggle('slow',opt.pace<1);
+}
+$('speedToggle').onclick=()=>{
+ $('speedToggle').blur();
+ opt.pace=timeSteps[(timeSteps.indexOf(opt.pace)+1)%timeSteps.length];
+ showTime();
+ if(!airfield.id&&!melting)hud();
+};
 let melt=0,meltPoint=0,melting=false,uniformMelt=false,ended=false,elapsed=0,transition=0;
 let tempLo=-25,tempHi=125,lastHeat=0,tag='',hovering=false;
 const palette=['#1b082e','#2541c3','#7b248a','#df1441','#ff6815','#ffde41','#fffbe4'];
@@ -6664,7 +6733,7 @@ function irColor(t){let j=colorIdx(t);return pal[j]*65536+pal[j+1]*256+pal[j+2]}
 const hotMetal=flat(0xffffff);
 function allocateRod(){
  N=onSite()?240:Math.max(100,Math.ceil(length0/40));
- temp=new Float64Array(N).fill(20);next=new Float64Array(N);diag=new Float64Array(N);weights=new Float64Array(N);
+ liquidFraction=new Float64Array(N);temp=new Float64Array(N).fill(20);next=new Float64Array(N);diag=new Float64Array(N);weights=new Float64Array(N);
  strain=new Float64Array(N);radii=new Float64Array(N+1);xPos=new Float64Array(N+1);
  emissionData=new Uint8Array(N*4);emissionTex?.dispose();
  emissionTex=new T.DataTexture(emissionData,1,N,T.RGBAFormat);
@@ -6740,29 +6809,55 @@ function roomFlux(t){
 }
 function rodStep(dt,s){
  if(onSite()){siteStep(dt,s);return}
- const instant=opt.flow==='inf',all=opt.source==='all';
- const dx=length0/N,d=diam/34.4,source=fraction(bx)*N-.5;
- const spread=Math.max(.65,32/dx),rate=clip(1/(sample.capacity*d*d),.08,10);
+ const strong=intenseBurner();
+ const instant=!strong&&opt.flow==='inf',all=!strong&&opt.source==='all';
+ const dx=length0/N,d=diam/34.4,source=fraction(s>0?Math.min(bx,30.5):bx)*N-.5;
+ const spread=strong?clip(32/dx,.021*N,.055*N):clip(64/dx,.056*N,.09*N),rate=clip(1/(sample.capacity*d*d),.08,10);
  const loss=clip(1/(sample.capacity*d),.12,5);
+ // Enthalpy per cell in equivalent kelvins. A partly molten section absorbs
+ // additional heat at its transition temperature and can release it when cooled.
+ const phaseRange=[440,500,330,300,95,320][solids.indexOf(sample)]??310;
+ const conductivity=strong?1:Number(opt.flow);
+ const torchRate=strong?clip(rate,.42,1.9)*Math.max(1,Math.sqrt(240/length0)):rate;
  for(let i=0;i<N;i++)weights[i]=all?1:Math.exp(-.5*((i-source)/spread)**2);
  const n=Math.max(1,Math.ceil(dt/.009)),h=dt/n;
  for(let j=0;j<n;j++){
   for(let i=0;i<N;i++){
-   const t=temp[i],pot=s>0?Math.max(0,160-t)*1.18:s<0?Math.min(0,-20-t)*3.5:0;
+   const t=temp[i];
+   const heating=strong?Math.max(0,2800-t)*.44:Math.max(0,260-t)*.62;
+   const pot=s>0?heating:s<0?Math.min(0,-20-t)*3.5:0;
    const contact=opt.supports&&(i===0||i===N-1)?.24*(opt.ambient-t):0;
-   temp[i]=clip(t+h*(roomFlux(t)*loss+pot*rate*weights[i]+contact),-100,sample.melt)
+   temp[i]=Math.max(-100,t+h*(roomFlux(t)*loss/(1+.000009*Math.max(0,t-140)**2)+pot*torchRate*weights[i]+contact))
   }
   if(instant)temp.fill(temp.reduce((a,b)=>a+b)/N);
-  else diffuse(h*sample.diff*Number(opt.flow)*1e6/(dx*dx))
+  else diffuse(h*sample.diff*conductivity*1e6/(dx*dx));
+  let hottest=-1, peakFraction=0;
+  for(let i=0;i<N;i++){
+   const heat=temp[i]+phaseRange*liquidFraction[i];
+   liquidFraction[i]=clip((heat-sample.melt)/phaseRange,0,1);
+   temp[i]=Math.min(heat,sample.melt);
+   if(liquidFraction[i]>peakFraction){peakFraction=liquidFraction[i];hottest=i}
+  }
+  if(peakFraction>=1){
+   quantities();
+   beginMelt(hottest);
+   break;
+  }
  }
 }
-function beginMelt(){
+function beginMelt(hottest=-1){
  if(melting||ended)return;
  melting=true;melt=0;let hi=-Infinity,lo=Infinity;
  for(let i=0;i<N;i++){
   if(temp[i]>hi){hi=temp[i];meltPoint=(i+.5)/N}lo=Math.min(lo,temp[i])
  }
- uniformMelt=hi-lo<1;
+ uniformMelt=hottest<0&&hi-lo<1;
+ if(hottest>=0)meltPoint=(hottest+.5)/N;
+ // Evaluate the physical position at the actual failed cross-section.
+ const index=Math.min(N-1,Math.floor(meltPoint*N));
+ fractureX=left+100*(meltPoint+amp*((xPos[index]+xPos[index+1])*.5-meltPoint));
+ gapRadius=Math.min(1.9,Math.max(.7,stockR()*.8));
+ lesson.cancel();
  drive=null;locked=down=space=false;pressReg=0;
  startPhase()
 }
@@ -6797,11 +6892,14 @@ function temperatureCommand(dt,dir,startT){
 }
 function advance(dt,heat,cool){
  if(ended)return;
- if(!melting&&lesson.regulate(dt))return;
+ if(!melting&&lesson.direction&&!station&&!onSite()){
+   heat=lesson.direction>0;cool=lesson.direction<0;
+  }else if(!melting&&lesson.regulate(dt))return;
  if(heldTarget!==null&&regulator&&drive===null&&!melting){lastHeat=0;elapsed+=dt;quantities();return}
  const dir=pressReg||((heat||cool)&&regulator?(heat?1:-1):0);
  elapsed+=dt;
  if(melting){
+  if(!uniformMelt){fractureStep(dt);return}
   melt=Math.min(1,melt+dt/4.5);
   if(melt>=1)endPhase();
   return
@@ -6863,6 +6961,97 @@ const rawDisplay=texture(512,200,(c,w,h)=>{});rawDisplay.generateMipmaps=false;r
 panel(dialDisplay,0,0,.22,14.2,6.2,flat(0xffffff,{map:rawDisplay})).userData.lit=true;
 function stockR(){return Math.min(3.12,diam/20)}
 let changedLayout=0,amp=1,priorDiameter,priorAmp,priorMelt,priorStrain,priorAxial;
+// Planar rigid body in bench coordinates. The left chuck holds its piece.
+// Only the unrestrained length to the right of the molten section can fall.
+const fragments=group(rig);
+const cutFace=mat(0xff9838,.4,.42,{emissive:0xff5007,emissiveIntensity:1.6});
+let loosePiece=null, fractureX=0, gapRadius=0;
+function clearFragments(){
+ for(const part of [...fragments.children]){
+  fragments.remove(part);
+  part.traverse(child=>{if(child.isMesh)child.geometry.dispose()});
+ }
+ loosePiece=null;
+}
+function makeSection(from,to,cutOnRight){
+ const length=to-from, radius=stockR();
+ const part=group(fragments,(from+to)/2,Y,0);
+ const barrel=cyl(part,0,0,0,radius,length,metal,'x',48);
+ const uv=barrel.geometry.attributes.uv;
+ // Sample the same thermal emission profile as before the break.
+ for(let i=0;i<uv.count;i++)uv.setY(i,clip((from-left+uv.getY(i)*length)/100,0,1));
+ const tip=cutOnRight?length/2:-length/2;
+ cyl(part,tip,0,0,radius*1.005,.12,cutFace,'x',48);
+ return part;
+}
+function separateRod(){
+ clearFragments();
+ const end=right+100*(xPos[N]-1)*amp;
+ const a=fractureX-gapRadius,b=fractureX+gapRadius;
+ makeSection(left,a,true);
+ const piece=makeSection(b,end,false);
+ const supports=length0>=5000?[-29,-11,7,25,37.4,40.6]:[37.4,40.6];
+ if(opt.clamp==='fixed')return;
+ const length=end-b, radius=stockR();
+ const contacts=supports.filter(x=>x>=b&&x<=end);
+ loosePiece={piece,radius,half:length/2,inverseMoment:12/(length*length+3*radius*radius),
+  vx:0,vy:0,omega:0,contacts};
+}
+function moveLoosePiece(dt){
+ if(!loosePiece)return;
+ const body=loosePiece, part=body.piece, center=part.position;
+ const steps=Math.ceil(dt*240), h=dt/steps;
+ // Resolve a support's normal impulse at its actual lever arm about the centre of mass.
+ function contact(rx,ry,nx,ny,depth,friction){
+  if(depth<=0)return;
+  const arm=rx*ny-ry*nx, massFactor=1+arm*arm*body.inverseMoment;
+  const shift=depth/massFactor;
+  center.x+=nx*shift; center.y+=ny*shift;
+  part.rotation.z+=arm*shift*body.inverseMoment;
+  const closing=body.vx*nx+body.vy*ny+body.omega*arm;
+  if(closing>=0)return;
+  const impulse=-closing*(closing< -6?1.09:1)/massFactor;
+  body.vx+=nx*impulse;body.vy+=ny*impulse;body.omega+=arm*impulse*body.inverseMoment;
+  const tangentArm=rx*nx+ry*ny;
+  const tangentSpeed=-body.vx*ny+body.vy*nx+body.omega*tangentArm;
+  const limit=friction*impulse;
+  const drag=clip(-tangentSpeed/(1+tangentArm*tangentArm*body.inverseMoment),-limit,limit);
+  body.vx-=ny*drag;body.vy+=nx*drag;body.omega+=tangentArm*drag*body.inverseMoment;
+ }
+ for(let step=0;step<steps;step++){
+  // The animation uses a slowed time scale. Scene lengths are schematic.
+  body.vy-=108*h;
+  center.x+=body.vx*h;center.y+=body.vy*h;part.rotation.z+=body.omega*h;
+  for(let pass=0;pass<5;pass++){
+   const cos=Math.cos(part.rotation.z), sin=Math.sin(part.rotation.z);
+   for(const x of body.contacts){
+    const supportRadius=x<35?1.28:1.24;
+    const dx=x-center.x,dy=Y-body.radius-supportRadius-center.y;
+    const along=dx*cos+dy*sin;
+    if(Math.abs(along)>body.half)continue;
+    const below=dx*sin-dy*cos;
+    if(below<0)continue;
+    contact(along*cos+body.radius*sin,along*sin-body.radius*cos,
+      -sin,cos,body.radius+supportRadius-below,.025);
+   }
+   for(const side of [-1,1]){
+    const rx=side*body.half*cos+body.radius*sin;
+    const ry=side*body.half*sin-body.radius*cos;
+    contact(rx,ry,0,1,7.56-center.y-ry,.44);
+    if(side<0)contact(rx,ry,1,0,left+3.5-center.x-rx,.24);
+   }
+  }
+ }
+}
+function fractureStep(seconds){
+ const old=melt;
+ melt=Math.min(1,melt+seconds/4.2);
+ const splitAt=.31;
+ if(old<splitAt&&melt>=splitAt)separateRod();
+ if(melt>=splitAt)moveLoosePiece((melt-Math.max(old,splitAt))*4.2);
+ if(melt>=1)endPhase();
+}
+
 function geometryUpdate(){
  let kmax=0,km=0;
  for(let i=0;i<=N;i++){kmax=Math.max(kmax,Math.abs(radii[i]));km=Math.max(km,Math.abs(xPos[i]-i/N))}
@@ -6870,6 +7059,7 @@ function geometryUpdate(){
  amp=Math.min(opt.ex,km>.0000001?.022/km:opt.ex,kmax>.0000001?.69/kmax:opt.ex);
  
  let change=priorDiameter!==diam||priorAmp!==amp||priorMelt!==melt||priorStrain?.length!==N+1;
+ if(!change&&liquidFraction.some(v=>v>0))change=true;
  if(!change)for(let i=0;i<=N;i++)if(Math.abs(priorStrain[i]-radii[i])>1e-10||Math.abs(priorAxial[i]-xPos[i])>1e-10){change=true;break}
  if(change){
  if(priorStrain?.length!==N+1){priorStrain=new Float64Array(N+1);priorAxial=new Float64Array(N+1)}
@@ -6890,19 +7080,22 @@ function geometryUpdate(){
   const u=basePos[3*i+1]+.5,s=u*N,n=Math.min(N-1,Math.floor(s)),f=s-n;
   const dx=xPos[n]+(xPos[n+1]-xPos[n])*f-u;
   const ex=radii[n]+(radii[n+1]-radii[n])*f;
-  const w=uniformMelt||!melting&&!ended?1:Math.exp(-((u-meltZone)**2)/.014);
+  const w=uniformMelt||!melting&&!ended?1:Math.exp(-(((u-meltZone)*100/gapRadius)**2)*.75);
   const molten=melting||ended?melt*w:0,fall=Math.max(0,(molten-.18)/.82);
-  const rad=r*(1+amp*ex)*Math.max(.001,1-fall**2);
-  a.setXYZ(i,100*(u+dx*amp),-basePos[3*i]*rad-15.6*fall*fall,basePos[3*i+2]*rad)
+  const neck=uniformMelt?fall**2:Math.min(1,molten/.31);
+   const cell=clip(s-.5,0,N-1),lo=Math.floor(cell);
+   const softened=liquidFraction[lo]+(liquidFraction[Math.min(N-1,lo+1)]-liquidFraction[lo])*(cell-lo);
+   const rad=r*(1+amp*ex)*Math.max(.001,(1-neck)*(1-.32*softened));
+  a.setXYZ(i,100*(u+dx*amp),-basePos[3*i]*rad-(uniformMelt?15.6*fall*fall:1.55*neck*neck),basePos[3*i+2]*rad)
  }
  a.needsUpdate=true;stock.computeVertexNormals();stock.computeBoundingSphere();
  }
- rodWall.visible=!(ended&&uniformMelt);
+ rodWall.visible=uniformMelt?!ended:!(melting||ended)||melt<.31;
  const tip=100*(xPos[N]-1)*amp;
  if(changedLayout!==length0){dirty=true;changedLayout=length0}
  pin.position.x=right+tip;pin.scale.x=Math.max(.35,1-tip/3.2);
  needle.rotation.z=-TAU*delta;short.rotation.z=-TAU*delta/10;
- holder.visible=opt.clamp==='fixed'&&!melting&&!ended;pin.visible=!holder.visible&&!melting&&!ended;
+ holder.visible=opt.clamp==='fixed';pin.visible=!holder.visible&&!melting&&!ended;
  roller.position.y=R-r*(1+amp*radii[Math.floor(.94*N)]);
  industry.visible=length0>=5000;industry.position.y=R-r;
  original.visible=zeroRing.visible=datum&&!melting&&!ended;
@@ -6915,14 +7108,15 @@ function geometryUpdate(){
   c.fillStyle='#a1bedb';c.font='bold 31px Arial';c.fillText(holder.visible?'OBE OPORI VPETI':'POMIK',256,53);rawDisplay.needsUpdate=true
  }
  if(melting||ended){
-  const focusX=left+100*meltZone;
-  const poolS=uniformMelt?45:9;
-  pool.scale.set(poolS*Math.sqrt(melt),1.32*melt,3.6*melt);pool.position.x=clip(focusX,-53+poolS,45-poolS);
+  const focusX=uniformMelt?left+100*meltZone:fractureX;
+  const poolS=uniformMelt?45:gapRadius*1.7;
+  const runoff=uniformMelt?melt:clip((melt-.16)/.49,0,1);
+  pool.scale.set(poolS*Math.sqrt(runoff),.6*runoff,2.1*runoff);pool.position.x=clip(focusX,-53+poolS,45-poolS);
   beads.forEach((v,i)=>{
    const f=(melt*3.1+v.userData.phase)%1;
-   v.visible=melt>.07&&melt<.99;
+   v.visible=uniformMelt?melt>.07&&melt<.99:i<9&&melt>.06&&melt<.65;
    const sz=(.16+.42*(i%4)/3)*(1-.67*f);v.scale.set(sz,sz*(1+f*2.7),sz);
-   v.position.set(clip(focusX+(v.userData.x-.5)*(uniformMelt?89:9),-51,43),18-15.5*f*f,Math.sin(i*31.7)*1.6)
+   v.position.set(clip(focusX+(v.userData.x-.5)*(uniformMelt?89:gapRadius*1.6),-51,43),18-15.5*f*f,Math.sin(i*31.7)*1.6)
   })
  }
 }
@@ -7573,14 +7767,14 @@ function hud(){
 }
 function guides(){
  const details=[
- '<b>Lokacije</b> • Izberi delavnico, gradbišče, hangar ali most. V dnevniku izberi »Lokacije« za skupni graf palic in konstrukcij. <p><b>Gorilnik in sprej</b> • Drži in vleci po palici. Rdeči ventil vklopi stalni plamen. Klikni urico za povečavo. En obrat pomeni 1 mm. V mikroskopu je črtkano označen začetni rob. S pritiskom na širino polja mikroskopa preklopi med 20, 5, 1 in 0,2 mm. Skala se po potrebi razširi, da rob ostane viden. Pri palicah od 10 m naprej opazuj merilno progo v hali. Dolžinska in prečna skala se razlikujeta.<p><b>Mikrometer</b> • Premikaj merilnik vzdolž palice. Pri mehanskem nastavi razmik s kolescem ali zapri do stika. Laser premeri ves vzorec. Grafa pokažeta temperaturo in premer vzdolž palice ob začetku skeniranja.</p><p><b>Termokamera</b> • Položaj merka določa lokalno temperaturo. Za prosto raztezanje je pomembna povprečna temperatura. Pri povečavi deformacij označuje prosojen obris prvotno obliko.</p><p><b>Taljenje</b> • V regulatorju izberi taljenje. Ko se palica začne taliti, je ne moreš več ohladiti. Za nov poskus pritisni »Ponastavi poskus«. Pri steklu prikažemo mehčanje.</p>',
- '<b>Vodna kopel</b> • Na podstavku drži + ali −. Za spremembo snovi klikni epruveto. Gladino primerjaj z začetnim stanjem pri 20 °C. Pri kapilari s premerom 2 mm se merilo Δh prilagodi večjim premikom. Pri 4, 6 in 10 mm ostane enako. Izmeri pravi volumen in ločeno premik gladine glede na posodo.<p><b>Voda</b> • V idealnem načinu z regulatorjem nastavi 8, 4 in 0 °C. V dnevniku primerjaj prostornine. Pri raztezanju stekla se lahko minimum gladine razlikuje od minimuma prostornine.</p>',
+  '<b>Palica</b><p>Izberi gorilnik ali hladilno pršilo in vleci po palici. Za gretje na enem mestu pridrži gumb Gorilnik ali preslednico. S tipko T spremeni hitrost časa, s P naredi premor, z M shrani meritev.</p><p><b>Prevajanje toplote</b> • Pri privzetih nastavitvah se toplota po palici prevaja 100-krat hitreje kot v osnovnem fizikalnem modelu. Pri hitrosti 0,01× se prevaja s hitrostjo osnovnega modela (100 × 0,01 = 1). Na merilni kartici preveri, kako se faktor spremeni, ko vklopiš močan gorilnik.</p><p><b>Za meritve</b> • Spremljaj povprečno temperaturo. Poskusi ujeti 30, 40 in 50 °C. Primerjaj podaljške med zaporednimi meritvami.</p><p><b>Za taljenje</b> • Izberi Napredni in vključi Močan gorilnik. Pridrži ga pod enim delom palice. Spremljaj najvišjo temperaturo. Ob začetku taljenja lahko gretje prekineš. Kje se bo palica ločila in kateri kos bo padel?</p>',
+'<b>Vodna kopel</b> • Na podstavku drži + ali −. Za spremembo snovi klikni epruveto. Gladino primerjaj z začetnim stanjem pri 20 °C. Pri kapilari s premerom 2 mm se merilo Δh prilagodi večjim premikom. Pri 4, 6 in 10 mm ostane enako. Izmeri pravi volumen in ločeno premik gladine glede na posodo.<p><b>Voda</b> • Z ledom ohladi vodo do približno 8, 4 in 0 °C. V dnevniku primerjaj prostornine. Pri raztezanju stekla se lahko minimum gladine razlikuje od minimuma prostornine.</p>',
  '<b>Plin pod batom</b> • Pridrži + ali − na podstavku. Klikni utež ali jo povleci s stojala na bat. Vsaka zviša zunanji tlak za 10 kPa. Za odstranitev jo vrni na stojalo.<p><b>Način</b> • Pri gibljivem batu in nespremenjeni obtežitvi je tlak stalen. Zakleni bat in segrevaj za spremembo tlaka. Pri stalni temperaturi termostat ohranja trenutno temperaturo. Spreminjaj uteži in opazuj prostornino. Delci so ponazoritev.</p>'
  ];
  $('guide').innerHTML=details[station];
- $('refs').innerHTML=`<p>Poskusi so učne simulacije. Časi ogrevanja in izmenjave z okolico so pospešeni. Pri laboratorijski palici velja 1× za vzdolžno difuzijo. Na terenu je čas prevajanja dodatno pospešen glede na dolžino konstrukcije. Trenutno prevajanje izenači temperaturo, enakomerno gretje pa dodaja energijo vsem delom. Konvekcija in sevanje sta približka.</p>
+ $('refs').innerHTML=`<p>Poskusi so učne simulacije. Časi ogrevanja in izmenjave z okolico so pospešeni. Na kartici za palico je prikazan zmnožek nastavitve prevajanja in hitrosti poskusa. Vrednost 1× pomeni nepospešeno prevajanje vzdolž palice. Čas segrevanja je odvisen tudi od moči gorilnika. Na terenu je čas prevajanja dodatno pospešen glede na dolžino konstrukcije. Trenutno prevajanje izenači temperaturo, enakomerno gretje pa dodaja energijo vsem delom. Konvekcija in sevanje sta približka.</p>
  <p>Trdnine • ΔL = α L₀ ΔT za prosto palico. Uporabljamo temperaturo vsakega preseka in reprezentativne, konstantne koeficiente. Pri obeh vpetih koncih predpostavimo idealno vzdolžno omejitev brez uklona in Poissonovo število 0,3. Številčne meritve vedno kažejo izračunane vrednosti. Prikaz je shematski pri različnih dolžinah in velikih premerih. Povečava deformacij se omeji glede na prostor.</p>
- <p>Fazni prehod je ponazoritev pri značilni temperaturi, pri zlitinah in steklu približni. Veliki odmiki od sobne temperature so kvalitativni. Meritev z ločljivostjo 0,001 mm je idealizirana. <a target="_blank" rel="noopener" href="https://webbook.nist.gov/cgi/cbook.cgi?ID=C7429905&Mask=4">NIST • aluminij</a></p>
+ <p>Močan gorilnik segreva palico na izbranem mestu. Osnovni faktor prevajanja pri tem gorilniku je 1×. Model po presekih približno upošteva toploto za taljenje. Zlitine imajo poenostavljeno temperaturo prehoda, steklo se mehča. Po ločitvi računamo vrtenje in padanje togega kosa na oporah v ravnini. Čas in oblika preloma sta ponazoritev. Veliki odmiki od sobne temperature so kvalitativni. Meritev z ločljivostjo 0,001 mm je idealizirana. <a target="_blank" rel="noopener" href="https://webbook.nist.gov/cgi/cbook.cgi?ID=C7429905&Mask=4">NIST • aluminij</a></p>
  <p>Kapljevine • 100 mL pri 20 °C. Pri vodi V = m/ρ(T) po <a href="https://www.nist.gov/system/files/documents/2017/05/09/NISTIR_7383_2013-04-24_2015-01-14.pdf#page=14" target="_blank" rel="noopener">NIST</a>. Pri preostalih V = V₀(1 + β ΔT). Steklo ima α = 9 × 10⁻⁶ K⁻¹. Δh je sprememba navidezne prostornine, deljena s presekom cevke.</p>
  <p>Plini • idealni model pV/T = konst. Temperatura T je v kelvinih. Tlak v jeklenki je absolutni. Trenutki po menjavi uteži prikazujejo ravnovesje pri trenutni temperaturi. Barve na termokameri označujejo modelirano temperaturo vzorca, ne sten.</p>`
 }
@@ -7606,10 +7800,13 @@ function resetView(){
  orbit=false;updateTips()
 }
 function resetLab(){
+ clearFragments();
+ liquidFraction.fill(0);restoreBurner();
+ $('overlay').classList.remove('phaseChange');world.style.pointerEvents='';
  lesson.reset();
  hideFloat('measureMenu');hideFloat('lens');lensOn=false;heldTarget=null;
  if(!site)sunMode=false;
- trial=Date.now();const wasMelt=ended||melting;
+ trial=Date.now();
  ended=melting=false;melt=0;tray.visible=false;show('terminal',false);show('phase',false);
  if(thermal)thermalToggle();handheld=false;if(scope)microscopeToggle();
  restoreInstrument();hideFloat('aux');hideFloat('meter');meter=scanning=particles=false;
@@ -7620,7 +7817,7 @@ function resetLab(){
  show('toast',false);metal.color.setHex(solids[selection[0]].color);
  metal.metalness=sample.soft?.12:.86;metal.roughness=sample.soft?.11:.22;metal.emissive.setHex(0);
  quantities();if(onSite())startSite();else resetView();hud();tick();measure();
- if(opt.mode==='ideal'&&!(station===2&&gasMode==='iso')&&!wasMelt)openMagic();
+
  ren.shadowMap.needsUpdate=true
 }
 function swap(){
@@ -7657,8 +7854,13 @@ function startPhase(){
 function endPhase(){
  ended=true;melting=false;paused=true;show('phase',false);show('terminal',true);
  $('terminalTitle').textContent=sample.soft?'Palica se je zmehčala.':'Palica se je stalila.';
- if(!uniformMelt)$('terminalTitle').textContent='Palica je izgubila nosilnost.';
+ if(!uniformMelt)$('terminalTitle').textContent=sample.soft?'Steklo se je zmehčalo in ločilo.':'Palica se je na mestu taljenja pretrgala.';
  $('terminalNote').textContent=sample.name+' · '+fmt(sample.melt)+' °C. Za nov poskus ponastavi napravo. Meritve ostanejo v dnevniku.';
+ if(!uniformMelt){
+  const place=fmt(length0*meltPoint,1);
+  const event=opt.clamp==='fixed'?'Oba kosa sta vpeta.':loosePiece&&loosePiece.piece.position.y<Y-.6?'Desni kos se je prevesil.':'Opore zadržijo desni kos.';
+  $('terminalNote').textContent=sample.name+' · '+fmt(sample.melt)+' °C · '+place+' mm od levega konca. '+event;
+ }
  $('restart').focus()
 }
 $('restart').onclick=()=>{$('overlay').classList.remove('phaseChange');$('world').style.pointerEvents='';resetLab()};
@@ -7669,7 +7871,7 @@ $('home').onclick=resetView;$('orbit').onclick=()=>{orbit=!orbit;updateTips()};
 let remotePointer=null;
 function remoteStep(dir){
  restoreInstrument();tool='';paused=false;
- pressReg=dir;temperatureCommand(1/12,dir);pressReg=0;quantities();updateTips()
+ pressReg=dir;temperatureCommand(Math.min(1,opt.pace)/12,dir);pressReg=0;quantities();updateTips()
 }
 for(const [id,dir] of [['hot',1],['cold',-1],['raiseTemp',1],['lowerTemp',-1]]){
  const b=$(id),visor=id==='raiseTemp'||id==='lowerTemp';
@@ -7682,8 +7884,8 @@ for(const [id,dir] of [['hot',1],['cold',-1],['raiseTemp',1],['lowerTemp',-1]]){
  };
  b.onpointerup=e=>{
   // A brief tap still produces a visible change, even between animation frames.
-  if(remotePointer===e.pointerId&&pressReg===dir&&Math.abs(avg-start)<1){
-   temperatureCommand((1-Math.abs(avg-start))/12,dir);quantities()
+  if(remotePointer===e.pointerId&&pressReg===dir&&Math.abs(avg-start)<Math.min(1,opt.pace)){
+   temperatureCommand((Math.min(1,opt.pace)-Math.abs(avg-start))/12,dir);quantities()
   }
   if(remotePointer===e.pointerId)pressReg=0
  };
@@ -7697,57 +7899,9 @@ for(const [id,dir] of [['hot',1],['cold',-1],['raiseTemp',1],['lowerTemp',-1]]){
   choose(id)
  }
 }
-$('visorHold').onclick=$('keepTemp').onclick=()=>{
- if(regulator&&heldTarget!==null){restoreInstrument();updateTips();return}
- // Preserve the unrounded mean. Even 0.05 K is measurable on a long bridge.
- openMagic();setGoal(avg);
- $('goal').value=Number(avg.toFixed(3))
-};
 $$('[data-st]').forEach(b=>b.onclick=()=>{
  const st=+b.dataset.st;
  if(st===2)airfield.menu();else if(airfield.id)airfield.leave(st);else goto(st)
-});
-function openMagic(){
- lesson.cancel();
- if(onSite()&&!beginner&&opt.controller==='spot')tapeOn=false;
- if(station===2&&gasMode==='iso')return;
- regulator=true;tool='';locked=space=down=orbit=false;show('control',true);updateTips()
-}
-$('magic').onclick=()=>{if(regulator){restoreInstrument();updateTips()}else openMagic()};
-$('control').querySelector('.dismiss').onclick=()=>$('magic').click();
-for(let [id,d] of [['warm',1],['chill',-1]]){
- let wall=0;
- $(id).onpointerdown=e=>{
-  $(id).setPointerCapture(e.pointerId);heldTarget=null;drive=null;pressReg=d;wall=performance.now();paused=false;updateTips()
- };
- $(id).onlostpointercapture=()=>{pressReg=0};
- $(id).onclick=e=>{if(!e.detail||performance.now()-wall<65)setGoal(reading()+d)}
-}
-function setGoal(t){
- lesson.cancel();
- if(melting||ended||!Number.isFinite(t)||station===2&&gasMode==='iso')return;
- if(beginner&&regulator){
-  if(!station){
-   opt.controller='all';$$('[data-src]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.src==='all')));equalize()
-  }
-  heldTarget=clip(t,...limits())
- }else heldTarget=null;
- drive=clip(t,...limits());paused=false;down=space=locked=false;pressReg=0;
- $('goal').value=Number(drive.toFixed(5));updateTips();tick()
-}
-$('goal').onfocus=()=>$('goal').select();
-$('targetForm').onsubmit=e=>{e.preventDefault();setGoal($('goal').valueAsNumber);$('goal').blur()};
-$('cancelDrive').onclick=()=>{heldTarget=null;drive=null;pressReg=0;updateTips()};
-$('meltBtn').onclick=()=>{
- if(!confirm((sample.soft?'Začnem mehčanje?':'Začnem taljenje?')+' Po dosegu '+fmt(sample.melt)+' °C bo potrebna ponastavitev poskusa.'))return;
- if(opt.controller!=='all')saveSetting('controller','all');hud();setGoal(sample.melt)
-};
-$$('#jumps button').forEach(b=>b.onclick=()=>setGoal((drive??reading())+Number(b.textContent.replace('−','-'))));
-$$('[data-src]').forEach(b=>b.onclick=()=>{
- heldTarget=null;drive=null;saveSetting('controller',b.dataset.src);
- if(onSite()&&opt.controller==='spot')tapeOn=false;
- if(opt.flow==='inf'&&opt.controller==='spot')notify('Pri trenutnem prevajanju se toplota takoj porazdeli po vsej palici.');
- hud()
 });
 function gasChange(mode){
  lesson.cancel();
@@ -7827,7 +7981,7 @@ $('preset').onchange=()=>{
  const val=$('preset').value;$('preset').blur();
  if(val==='custom'){$('preset').value=opt.mode;settings();return}
  options[station]=opt=defaults(val==='ideal');restoreInstrument();if(onSite())resetSky();
- if(val==='ideal'){if(!station)equalize();openMagic()}else tool=onSite()?'':'hot';
+ if(val==='ideal'&&!station)equalize();restoreBurner();tool=onSite()?'':'hot';
  quantities();hud();notify(val==='ideal'?'Brez izgub · enakomerno segrevanje':'Pospešen poskus z izmenjavo toplote')
 };
 $$('dialog .dismiss').forEach(b=>b.onclick=()=>b.closest('dialog').close());
@@ -8013,13 +8167,16 @@ world.onpointerleave=()=>{$('label').hidden=true};
 window.addEventListener('blur',()=>{space=down=false;pressReg=0;dragMass=null;gesture=null;pointers.clear()});
 window.addEventListener('keydown',e=>{
  if(e.key===' '&&e.target.closest('#classroom'))return;
+ if(melting&&e.key.toLowerCase()==='t'&&!e.repeat){$('speedToggle').click();return}
  if(melting&&e.key.toLowerCase()==='p'&&!e.repeat){pause();return}
  if(ended||melting||e.target.matches('input,select,textarea')||document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(airfield.id&&e.key.toLowerCase()==='t'&&!e.repeat){$('speedToggle').click();return}
  if(airfield.id)return airfield.key(e);
  if(onSite()&&fieldKey(e))return;
  if(onSite()&&e.key===' '&&e.target.matches('#raiseTemp,#lowerTemp,.measuring #hot,.measuring #cold'))return;
  const k=e.key.toLowerCase();
- if(k==='escape'&&!$('measureMenu').hidden){closeTools();return}
+ if(k==='t'&&!e.repeat){$('speedToggle').click();return}
+  if(k==='escape'&&!$('measureMenu').hidden){closeTools();return}
  if(k===' '){e.preventDefault();space=true;return}
  if(k==='m'&&!e.repeat){record();return}
  if(k==='d'&&!e.repeat){$('openbook').click();return}
@@ -8027,7 +8184,7 @@ window.addEventListener('keydown',e=>{
  e.preventDefault();let s=k==='arrowleft'?-1.5:1.5;if(meter)mx=clip(mx+s,left,right);else if(thermal&&!tool)scan=clip(scan+s,left,right);else aimTool(aim+s);return
  }
  if(e.repeat)return;
- const id={'1':'hot','2':'cold','3':'infra','4':station===0?'micro':'extra','5':'magic','6':station===0?'meterBtn':station===2?'particles':'extra','p':'pause','0':'home','r':'reset','+':'more','-':'less','?':'help'}[k];
+ const id={'1':'hot','2':'cold','3':'infra','4':station===0?'micro':'extra','6':station===0?'meterBtn':station===2?'particles':'extra','p':'pause','0':'home','r':'reset','+':'more','-':'less','?':'help'}[k];
  if(id)$(id).click();if(k==='escape'){if(scope)microscopeToggle();else if(thermal)thermalToggle();else resetView()}
 });
 window.addEventListener('keyup',e=>{if(e.key===' ')space=false});
@@ -9891,7 +10048,7 @@ function siteTips(){
 function siteHud(){
  const f=onSite();
  document.body.classList.toggle('field',f);
- show('fieldUI',f);show('locations',station===0);show('stepThirty',f);
+ show('fieldUI',f);show('locations',station===0);show('stepThirty',false);
  const loc=$('locations');
  if(f&&loc.parentNode!==$('sampleRow'))$('sampleRow').appendChild(loc);
  if(!f&&loc.parentNode!==$('overlay'))$('overlay').appendChild(loc);
@@ -9920,7 +10077,7 @@ function locationGear(){
  'Izberi 100 ali 200 m. Pri privzeti pritrditvi se reža B zmanjša za celoten raztezek. Po zaprtju reže merilo ostane na nič, ΔL pa je prosti raztezek. Izračun ne vključuje sil pri stiku.'
  ][site]}</p><p><b>Pregled</b> • V pametnih očalih spremljaj meritev med gretjem ali hlajenjem. Klikni sliko, merilnik ali njegovo oznako za bližnji pogled. Oznaki A in B vodita do opor. Spodaj z gumboma Grej in Hladi spreminjaš temperaturo celotnega vzorca. Med orodji izberi Grej lokalno ali Hladi lokalno in pridrži na izbranem mestu. S trakom izberi poljubni točki in povleci njegova konca. Če želiš meriti odmik od novega izhodišča, na merilniku nastavi ničlo.</p>
  <p><b>Raziskuj</b> • Hodi s tipkami W A S D ali puščicami na zaslonu. V tem pogledu odpri dnevnik z gumbom. Za pogled okoli sebe vleci po ozadju. S tipko 0 se vrneš na pregled.</p>
- <p><b>Merjenje</b> • Izberi Merilnik za zaslon in Lupo za skalo v milimetrih. Pri privzeti pritrditvi A miruje, B pa se prosto premika. Med koncema preklopi z gumboma A in B. Rdeča črta se premika z vzorcem. V Lupi izberi Odčitaj sam, da skriješ vrednosti, nato preveri odčitek. Pri mostu izberi Reža in od začetne širine odštej trenutno širino reže. Pridrži Grej ali Hladi za enakomerno spremembo temperature celotnega vzorca. Za krajevno gretje se vrni v Pregled. Pozitiven pomik pomeni premik navzven. Za primerjavo izberi Idealni, nastavi 50 °C in zapiši rezultat. V pogojih lahko izklopiš »Samo raztezanje in krčenje« ter prestaviš nepremično točko.</p>
+ <p><b>Merjenje</b> • Izberi Merilnik za zaslon in Lupo za skalo v milimetrih. Pri privzeti pritrditvi A miruje, B pa se prosto premika. Med koncema preklopi z gumboma A in B. Rdeča črta se premika z vzorcem. V Lupi izberi Odčitaj sam, da skriješ vrednosti, nato preveri odčitek. Pri mostu izberi Reža in od začetne širine odštej trenutno širino reže. Pridrži Grej ali Hladi za enakomerno spremembo temperature celotnega vzorca. Za krajevno gretje se vrni v Pregled. Pozitiven pomik pomeni premik navzven. Z gumbom Čas upočasni poskus in z gumbom STOP ustavi meritev. V pogojih lahko izklopiš »Samo raztezanje in krčenje« ter prestaviš nepremično točko.</p>
  <p><b>Model</b> • Opazujemo dolžino enega konstrukcijskega elementa med oznakama A in B. Računamo z lokalno temperaturo vzdolž elementa. Okolica, osončenost in čas so ponazorjeni. Dolgi vzorci imajo pospešeno prevajanje. Območje na terenu je od −50 do 100 °C. Taljenje je na voljo na laboratorijski palici.</p>`
 }
 function advancedSettings(){
@@ -9984,7 +10141,7 @@ $('setSky').onclick=()=>{
 $('skyButton').onclick=openWeather;
 $('skin').onclick=()=>{skinOn=!skinOn;ren.shadowMap.needsUpdate=true;siteHud()};
 $('spanSwitch').onclick=()=>changeSpan(spanM===200?100:200);
-$('stepThirty').onclick=()=>{options[0]=opt=defaults(true);resetSky();equalize();hud();setGoal(50)};
+
 function inspectSupport(u){
  pickEnd(u,beginner&&site===4&&u!==anchor?'joint':'mount')
 }
@@ -10028,7 +10185,7 @@ function setupStudent(){
  $('dock').insertBefore($('magic'),$('meterBtn'));
  $('dock').insertBefore($('extra'),$('magic'));
  $('levelChoice').onchange=()=>{
-  beginner=$('levelChoice').value==='basic';
+  beginner=$('levelChoice').value==='basic';if(beginner&&highPower)setPower(false);
   document.body.classList.toggle('basic',beginner);$('levelChoice').blur();
   closeTools();if(onSite()){
    if(beginner&&checkEnd===anchor&&fieldView!==2){checkEnd=movingEnd();zeroOffset=null}
@@ -10049,7 +10206,7 @@ function setupStudent(){
  document.addEventListener('pointerdown',e=>{
   if(!$('measureMenu').hidden&&!e.target.closest('#measureMenu,#visualAid,#toolsMenu'))closeTools()
  },true);
- $$('#quickSet button').forEach(b=>b.onclick=()=>setGoal(parseFloat(b.textContent)));
+
  $('sunLab').onclick=()=>sunMode?stopSun(true):startSun();
  solarDrags();initCompare();
 }
@@ -10434,7 +10591,7 @@ function measure(){
   $('bounds').textContent=drive===null?clean(limits()[0])+' do '+clean(limits()[1])+' °C':'Cilj '+fmt(drive)+' °C'
  }
  studentReadings();
- if(melting)$('phase').textContent=(sample.soft?'Mehčanje':'Taljenje')+' · '+fmt(sample.melt)+' °C · '+fmt(melt*100,0)+' %'
+ if(melting)$('phase').textContent=(melt<.31?(sample.soft?'Mehčanje stekla':'Lokalno taljenje'):'Ločitev delov')+' · '+fmt(sample.melt)+' °C · '+fmt(meltPoint*length0,1)+' mm od levega konca'
 }
 let last=0,hoseX=-14,shadowPos=-1000,shadowTool=null,shadowY=-500;
 ren.shadowMap.autoUpdate=false;
@@ -10457,7 +10614,7 @@ function frame(stamp){
  const smooth=1-Math.exp(-dt*21);
  bx+=(aim-bx)*smooth;
  if(Math.abs(bx-aim)<.002)bx=aim;
- if(airfield.id){airfield.frameAir(dt,stopped||donning);lesson.drawPanel();requestAnimationFrame(frame);return}
+ if(airfield.id){airfield.frameAir(dt*opt.pace,stopped||donning);lesson.drawPanel();requestAnimationFrame(frame);return}
  if(onSite()){fieldFrame(dt,stopped,heat,cool);lesson.drawPanel();requestAnimationFrame(frame);return}
  const useBench=station===0&&!melting&&!ended;
  burner.visible=hose.visible=useBench&&!regulator;
@@ -10466,7 +10623,7 @@ function frame(stamp){
  shadeCan.visible=can.visible=useBench&&tool==='cold';shadeCan.position.x=bx+10;shadeCan.position.z=16;can.position.set(bx+7,Y+.3,16);can.rotation.set(0,.41,.19,'YXZ');
  vapor.visible=useBench&&(cool||lesson.effect<0);
  if(!stopped){
-  clock+=dt;advance(dt*(melting?1:opt.pace),heat,cool);power+=(+(heat||lesson.effect>0)-power)*smooth;
+  clock+=dt;advance(dt*(melting?Math.min(1,opt.pace):opt.pace),heat,cool);power+=(+(heat||lesson.effect>0)-power)*smooth;
  }
  if(vapor.visible)vapor.children.forEach((v,i)=>{
  const f=(i/34+clock*2.7)%1;
@@ -10477,7 +10634,7 @@ function frame(stamp){
  fire.visible=tool==='hot'&&burner.visible&&(heat||lesson.effect>0);
  fire.scale.y=(.93+.19*power)*(1+.038*Math.cos(clock*18)+.022*Math.sin(clock*31));
  fireMat.uniforms.time.value=clock;flame.quaternion.copy(camera.quaternion);glow.quaternion.copy(camera.quaternion);
- glow.material.opacity=.58+power*.22;heatLight.position.set(burner.position.x,20.8,1.2);
+ glow.material.opacity=.58+power*.22;heatLight.position.set(melting?fractureX:burner.position.x,20.8,1.2);
  heatLight.intensity=fire.visible&&(!thermal||handheld)?(6+power*64)*(1+.07*Math.sin(clock*19)):melting?110:0;
  if(ctx){
  noise.frequency.value=cool?3500:420;
@@ -11499,7 +11656,7 @@ const airfield=(()=>{
   paint('airExtra',beginner?'':row('Temperatura',fmt(t+273.15,2)+' K')+
    (flight?row('Tlak','101,325 kPa')+row('Zrak v balonu',fmt(rho(t)*2500)+' kg')+row('Oprema in tovor',mass()+' kg')+row('Vzgon',fmt(outside*2500*9.81,0)+' N')+row('Teža',fmt((mass()+2500*rho(t))*9.81,0)+' N')+row('Hitrost',plus(s.speed,2)+' m/s'):
    row('Sprememba d',plus(d-10,3)+' m')+row('Sprememba V',plus(vol-volume0,2)+' m³')+row('Do površine',fmt((sensorSpan-d)/2,4)+' m')+row('Razmik tipal',fmt(sensorSpan,2)+' m')+row('Masa zraka',fmt(volume0*outside,2)+' kg')));
-  show('airForm',!beginner);
+  show('airForm',false);
   let hint=paused?'Premor · za nadaljevanje pritisni P':
     !flight&&s.target!==null?'Uravnavanje do '+clean(s.target)+' °C · pridrži Grej ali Hladi za prevzem':
     cam===2?'Hodi s puščicami ali W A S D · vleci za pogled · klikni balon':
@@ -11510,7 +11667,7 @@ const airfield=(()=>{
     cam===4?'Pridrži rdeči + za gretje ali modri − za hlajenje':cam===1?'Premer = 12,22 m − razdalja levo − razdalja desno':
     t===(beginner?100:200)||t===(beginner?-20:-50)?'Shrani meritev in primerjaj odstotka v dnevniku':
     'Pridrži Grej ali Hladi · primerjaj premer in prostornino pri 20 °C in 100 °C';
-  if(W<550&&!paused&&cam===0)hint=flight?s.y>0?'Za spust pridrži Ventil':'Za vzlet pridrži Gorilnik':'Pridrži Grej ali Hladi ali izberi cilj';
+  if(W<550&&!paused&&cam===0)hint=flight?s.y>0?'Za spust pridrži Ventil':'Za vzlet pridrži Gorilnik':'Pridrži Grej ali Hladi. S tipko P ustavi čas.';
   put('airHint',hint);
   for(const [id,k] of [['airHeat',1],['airCool',-1]])$(id).classList.toggle('firing',heat===k&&!paused);
   if(vision===2)put('airKey',flight?'Število delcev · '+Math.round(280*roomK/(t+273.15))+'   (pri 20 °C jih je 280) · oranžni izstopajo, modri vstopajo':'280 delcev · količina zraka ostaja enaka')
@@ -11569,7 +11726,7 @@ const airfield=(()=>{
   put('airName',titles[id]);$('airSwitch').querySelector('b').textContent=titles[3-id];
   world.setAttribute('aria-label','Balonarsko vzletišče · '+titles[id]);
   $('airLevel').setAttribute('aria-label','Preklopi med osnovnim in naprednim načinom');
-  show('airBags',flight);show('airTarget',!flight);show('airUp',flight);
+  show('airBags',flight);show('airTarget',false);show('airUp',flight);
   put('airCamName',flight?'Košara':'Merilnik');
   put('airDetailName',flight?'Tovor':'Grelnik');
   for(const b of $$('[data-cam]')){
@@ -11590,9 +11747,6 @@ const airfield=(()=>{
   if(s.y>0){notify('Tovor spremeni, ko košara pristane.');return}
   const value=clip(s.bags+n,0,5);if(value===s.bags)return;
   s.bags=value;s.takeoff=null;manual=true;tick(510);readings()
- }
- function tapTarget(t){
-  if(paused)pause();s.target=t;held=0;tick()
  }
  function hitAir(e){
   if(!sceneAir||transition)return '';
@@ -11631,7 +11785,7 @@ const airfield=(()=>{
  function pointerEnd(e){
   touches.delete(e.pointerId);if(!finger||finger.id!==e.pointerId)return;
   const {type,moved,start}=finger;finger=null;
-  if(held&&Math.abs(start-s.t)<.4&&e.type==='pointerup')integrate(.055);
+  if(held&&Math.abs(start-s.t)<.4*Math.min(1,opt.pace)&&e.type==='pointerup')integrate(.055*Math.min(1,opt.pace));
   held=0;
   if(moved||e.type!=='pointerup')return;
   if(type==='open'||type==='basket'){if(!flight)visit(2);else setCam(cam===0?1:0)}
@@ -11667,8 +11821,6 @@ const airfield=(()=>{
   $('levelChoice').value=beginner?'basic':'expert';readings()
  };
  $('airUnload').onclick=()=>bags(-1);$('airAdd').onclick=()=>bags(1);
- $$('[data-goal]').forEach(b=>b.onclick=()=>tapTarget(+b.dataset.goal));
- $('airForm').onsubmit=e=>{e.preventDefault();tapTarget(+$('airGoal').value);$('airGoal').blur()};
  for(const b of [$('airHeat'),$('airCool'),...$$('[data-step]')]){
   const dir=b=== $('airHeat')?1:-1,step=b.dataset.step;
   let startT;
@@ -11679,7 +11831,7 @@ const airfield=(()=>{
   b.onpointerup=e=>{
    if(step)pressed.delete(step);
    else{
-    if(held&&Math.abs(startT-s.t)<.4)integrate(.055);
+    if(held&&Math.abs(startT-s.t)<.4*Math.min(1,opt.pace))integrate(.055*Math.min(1,opt.pace));
     held=0
    }
   };
@@ -11687,7 +11839,7 @@ const airfield=(()=>{
   b.onkeydown=e=>{if(!step&&['Enter',' '].includes(e.key)){e.preventDefault();if(!e.repeat)hold(dir)}};
   b.onkeyup=e=>{if(!step&&['Enter',' '].includes(e.key))held=0};
   b.onblur=()=>{if(!step)held=0};
-  b.onclick=e=>{if(!e.detail&&!step){hold(dir);integrate(.08);held=0}}
+  b.onclick=e=>{if(!e.detail&&!step){hold(dir);integrate(.08*Math.min(1,opt.pace));held=0}}
  }
  function save(){
   const t=s.t,d=diameter(t);
@@ -11707,7 +11859,7 @@ const airfield=(()=>{
   }
   lesson.annotate(item);records.push(item);persist();tick(1000);notify('Meritev '+item.id+' shranjena'+(transient?' le v tem oknu · izvozi CSV':''))
  }
- return {hold,bump:()=>integrate(.072),releaseHeat:()=>held=0,get state(){return {t:s.t,d:diameter(s.t),v:flight?2500:airVolume(s.t),y:s.y,r:rho(s.t)}},get id(){return index},get ir(){return vision===1},menu,leave,stop,resetAir,frameAir,key,save,pointerStart,pointerMove,pointerEnd,zoomAir,setVision}
+ return {hold,bump:()=>integrate(.072*Math.min(1,opt.pace)),releaseHeat:()=>held=0,get state(){return {t:s.t,d:diameter(s.t),v:flight?2500:airVolume(s.t),y:s.y,r:rho(s.t)}},get id(){return index},get ir(){return vision===1},menu,leave,stop,resetAir,frameAir,key,save,pointerStart,pointerMove,pointerEnd,zoomAir,setVision}
 })();
 
 // One set of classroom controls. Targets act on the whole sample, including
@@ -11749,10 +11901,7 @@ const lesson=(()=>{
   else{restoreInstrument();tool='';orbit=false;lastHeat=0;scanning=false}
   cancel();paused=false;popup();tipUntil=0;updateTips()
  }
- function targetTo(t,keep=false){
-  if(ended||melting||!Number.isFinite(t)||isIso())return;
-  prepare();request={t:clip(t,...bounds()),keep,done:false};tick()
- }
+
  function reached(){
   if(!request||request.done)return;
   request.done=true;tick(1050);
@@ -11786,30 +11935,32 @@ const lesson=(()=>{
   if(airfield.id)airfield.hold(d,true);
   else{
    tool=d>0?'hot':'cold';
-   if(!station)aim=bx=0;
+   if(!station&&!onSite())aim=bx=clip(bx,-45,d>0?30.5:42);
    flashUntil=performance.now()+360;
    updateTips()
   }
  }
  function end(tap=false){
-  if(heldDir&&tap&&mouseOrigin!==null&&Math.abs(tempNow()-mouseOrigin)<.2&&!paused){
-   if(airfield.id)airfield.bump();else regulate(1/(station===1?10:14))
+  if(heldDir&&tap&&mouseOrigin!==null&&Math.abs(tempNow()-mouseOrigin)<.2*Math.min(1,opt.pace)&&!paused){
+   if(airfield.id)airfield.bump();
+    else if(!station&&!onSite()){rodStep(.035*opt.pace,heldDir);quantities()}
+    else regulate(.035*opt.pace)
   }
   if(heldDir&&airfield.id)airfield.releaseHeat();
   heldDir=0;mouseOrigin=null
  }
  function configure(){
   const iso=isIso(),air=airfield.id,flight=air===2;
-  const [lo,hi]=bounds(),key=[air,iso,lo,hi,station,beginner].join('/');
+  const [lo,hi]=bounds(),key=[air,iso,lo,hi,station,beginner,site].join('/');
   if(rangeKey===key)return;
   rangeKey=key;
-  const list=iso?[100,120,140]:flight?[20,80,100]:station===1?[0,20,40]:[0,20,50,100];
+  const list=iso?[100,120,140]:[];
   $('classQuick').innerHTML=list.filter(t=>iso||t>=lo&&t<=hi).map(v=>'<button data-class-t="'+v+'">'+v+(iso?' kPa':' °C')+'</button>').join('');
-  label('classHot',iso?'+ Utež':flight?'Gorilnik':'Grej');
-  label('classCold',iso?'− Utež':flight?'Ventil':'Hladi');
-  $('classHot').title=iso?'Zvišaj tlak za 10 kPa':flight?'Pridrži gorilnik':'Pridrži za enakomerno gretje';
-  $('classCold').title=iso?'Znižaj tlak za 10 kPa':flight?'Odpri ventil':'Pridrži za enakomerno hlajenje';
-  show('classSet',!iso);show('classTools',!air);show('classMode',air);show('airBags',flight);
+  label('classHot',iso?'+ Utež':flight||(!air&&!station&&!onSite())?'Gorilnik':'Grej');
+  label('classCold',iso?'− Utež':flight?'Ventil':!air&&!station&&!onSite()?'Pršilo':'Hladi');
+  $('classHot').title=iso?'Zvišaj tlak za 10 kPa':flight?'Pridrži gorilnik':!station&&!onSite()?'Pridrži za lokalno gretje':'Pridrži za enakomerno gretje';
+  $('classCold').title=iso?'Znižaj tlak za 10 kPa':flight?'Odpri ventil':!station&&!onSite()?'Pridrži za lokalno hlajenje':'Pridrži za enakomerno hlajenje';
+  show('classSet',false);show('classTools',!air);show('classMode',air);show('airBags',flight);
   put('classMode',beginner?'Osnovni ↔':'Napredni ↔');
   if(!form.hidden)popup(!iso)
  }
@@ -11861,6 +12012,13 @@ const lesson=(()=>{
    inspect=$('airInspect').querySelector('span').textContent
   }else if(!station){
    const seg=selectedTape(),field=onSite(),mic=meter&&!field;
+   if(intenseBurner()){
+    let peak=0;
+    for(let i=1;i<N;i++)if(temp[i]>temp[peak]||temp[i]===temp[peak]&&liquidFraction[i]>liquidFraction[peak])peak=i;
+    html+=row('Najvišja T',fmt(temp[peak])+' °C','heating');
+    html+=row(sample.soft?'Mehčanje':'Tališče',fmt(sample.melt)+' °C');
+    if(liquidFraction[peak]>.001)html+=row(sample.soft?'Mehčanje preseka':'Staljeni del preseka',fmt(liquidFraction[peak]*100,0)+' %','heating');
+   }
    if(mic){
     html+=row(caliper?'Razmik čeljusti':'Premer',fmt(caliper?gap:diameterAt(mx),4)+' mm')+row('T pri merilu',fmtT(temperatureAt(mx))+' °C');
     if(!b)html+=row('Δd pri merilu',plus((diameterAt(mx)-diam)*1000,2)+' µm','diff')
@@ -11870,6 +12028,7 @@ const lesson=(()=>{
    if(!b)html+=row(atStop()?'Prosti raztezek':a.shift<-.0005?'Skrček':'Raztezek',plus(a.shift,3)+' mm','diff');
    if(a.gap!=null)html+=row('Reža',fmt(a.gap,2)+' mm');
    if(opt.clamp==='fixed')html+=row('Vpeto · prosti ΔL',plus(freeDelta,3)+' mm');
+   if(!field)html+=row('Prevajanje toplote',conductionRate(),'rate');
    if(field&&fieldView===2||!field&&scope)inspect='Celoten pogled'
   }else{
    html=row('Prostornina',fmt(vol,station===1?3:2)+' mL');
@@ -11889,6 +12048,8 @@ const lesson=(()=>{
  function drawPanel(){
   const air=airfield.id;
   show('classroom',!ended);if(ended)return;
+  showTime();
+  show('highPower',!beginner&&!station&&!onSite()&&!air&&!melting);
   configure();
   if(previousPause!==paused){
    previousPause=paused;
@@ -11914,9 +12075,10 @@ const lesson=(()=>{
   let text=paused?'Čas je ustavljen · oglej si merilo ali shrani meritev':
    request?(request.done?'Ohranjam ':'Cilj ')+clean(request.t)+' °C · '+(request.done?'STOP prekine uravnavanje':request.keep?'nato ohranjam':'nato premor'):
    iso?'Stalna temperatura · spremeni tlak z utežmi':air?$('airHint').textContent:
-   heldDir?(heldDir>0?'Gretje':'Hlajenje')+' celotnega vzorca':
-   tool||meter||regulator||thermal||onSite()&&fieldView!==0?$('hint').textContent:'Pridrži Grej ali Hladi · izberi temperaturo za samodejni premor';
-  if(!air&&!paused&&!iso&&tool&&!down&&!meter&&!thermal&&!regulator&&(!onSite()||fieldView===0))text='Pridrži Grej ali Hladi · pri izbrani temperaturi se čas ustavi';
+   heldDir?(heldDir>0?'Gretje':'Hlajenje')+(!station&&!onSite()?' na izbranem mestu':' celotnega vzorca'):
+   tool||meter||regulator||thermal||onSite()&&fieldView!==0?$('hint').textContent:'Za premor pritisni P. S tipko T spremeni hitrost.';
+  if(intenseBurner()&&!paused&&tool==='hot')text='Lega gorilnika od levega konca · '+fmt(length0*fraction(Math.min(bx,30.5)),0)+' mm · pridrži za gretje';
+  else if(!air&&!paused&&!iso&&tool&&!down&&!meter&&!thermal&&!regulator&&(!onSite()||fieldView===0))text='Pridrži za gretje ali hlajenje. P ustavi čas.';
   put('classHint',performance.now()<tipUntil?shortTip:text);
   if(drag===null&&card.classList.contains('moved')){
    if(card.offsetLeft+card.offsetWidth>W)card.style.left=Math.max(0,W-card.offsetWidth)+'px';
@@ -11953,10 +12115,8 @@ const lesson=(()=>{
   const b=e.target.closest('[data-class-t]');if(!b)return;
   const t=+b.dataset.classT;
   if(isIso()){putWeight((t-100)/10-load);if(!paused)pause()}
-  else targetTo(t)
+
  };
- $$('[data-inc]').forEach(b=>b.onclick=()=>goal.value=+clip((Number.isFinite(goal.valueAsNumber)?goal.valueAsNumber:tempNow())+Number(b.dataset.inc),...bounds()).toFixed(4));
- form.onsubmit=e=>{e.preventDefault();targetTo(goal.valueAsNumber,e.submitter?.value==='keep')};
  for(const [id,d] of [['classHot',1],['classCold',-1]]){
   const b=$(id);
   b.onpointerdown=e=>{if(e.button||heldDir)return;e.preventDefault();b.setPointerCapture(e.pointerId);begin(d)};
@@ -11991,7 +12151,7 @@ const lesson=(()=>{
   }
  },true);
  $('classBar').insertBefore($('airBags'),$('classMode'));
- return {reset,cancel,pausedNow,regulate,drawPanel,adjustAir,endAir,annotate,get effect(){return !paused&&!melting&&!ended&&(heldDir||performance.now()<flashUntil)?(tool==='hot'?1:tool==='cold'?-1:0):0},get aiming(){return !!request}}
+ return {get direction(){return heldDir},reset,cancel,pausedNow,regulate,drawPanel,adjustAir,endAir,annotate,get effect(){return !paused&&!melting&&!ended&&(heldDir||performance.now()<flashUntil)?(tool==='hot'?1:tool==='cold'?-1:0):0},get aiming(){return !!request}}
 })();
 setupStudent();goto(0,true);requestAnimationFrame(frame);$('load').hidden=true
 })();
